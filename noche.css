@@ -1,0 +1,205 @@
+@font-face {
+  font-family: "Black Ops One";
+  src: url("fonts/black-ops-one.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Montserrat;
+  src: url("fonts/montserrat.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+:root {
+  --stage: #ebe1d7;
+  --ink: #fff;
+  --band: #0b0b0c;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  background: var(--band);
+  overflow-x: clip;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar { display: none; }
+body { margin: 0; }
+
+.track { height: 260svh; }
+
+.hero {
+  --u: calc(100vw / 1440);
+  --facade-w: max(100vw, 150svh);
+  --facade-half: calc(50% - 100vw * 8.5 / 664);
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--stage);
+}
+
+.world, #layers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.world img {
+  position: absolute;
+  top: 0;
+  display: block;
+  max-width: none;
+  background: var(--stage);
+}
+
+.world img:not([src]), .half img:not([src]) { visibility: hidden; }
+.world img { opacity: 0; }
+
+#layers { z-index: 1; }
+.street-canvas { display: block; width: 100%; height: 100%; }
+
+.piece, .piece canvas { position: absolute; top: 0; }
+.piece canvas { left: 0; width: 100%; height: 100%; }
+
+.band {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: 100%;
+  height: 23.1%;
+  transform: translateY(102svh);
+  background: var(--band) 50% 0 / cover no-repeat;
+  pointer-events: none;
+}
+
+.title {
+  position: absolute;
+  right: 3vw;
+  top: calc(11.256svh - .5em);
+  margin: 0;
+  color: #f4f2ee;
+  font: 400 min(11.8svh, 10.5vw) / 1 "Black Ops One", Impact, sans-serif;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  text-shadow: 0 0 18px rgba(255, 255, 255, .22), 0 0 2px rgba(255, 255, 255, .5);
+}
+
+.half {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  width: var(--facade-half);
+  height: 100%;
+  overflow: hidden;
+  background: var(--stage);
+  pointer-events: none;
+}
+
+.half.l { left: 0; }
+.half.r { right: 0; }
+
+.half img {
+  position: absolute;
+  top: 50%;
+  width: var(--facade-w);
+  height: calc(var(--facade-w) / 1.5);
+  max-width: none;
+  transform: translateY(-50%);
+}
+
+.half.l img { left: calc(100% - var(--facade-w) / 2); }
+.half.r img { left: calc(var(--facade-w) / -2); }
+
+nav {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(14px, calc(34 * var(--u))) max(20px, calc(70 * var(--u))) 0;
+  color: var(--ink);
+  font: 400 max(12px, calc(15 * var(--u))) / 1.2 Montserrat, system-ui, sans-serif;
+  letter-spacing: .02em;
+  text-shadow: 0 1px 10px rgba(40, 30, 20, .28);
+}
+
+.nav-group { display: flex; gap: max(18px, calc(78 * var(--u))); }
+
+nav a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding-block: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+nav a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.logo {
+  position: absolute;
+  top: calc(22 * var(--u));
+  left: 50%;
+  width: max(24px, calc(44 * var(--u)));
+  height: max(24px, calc(50 * var(--u)));
+  padding: 0;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 6px rgba(40, 30, 20, .25));
+}
+
+.logo svg { display: block; width: 100%; height: 100%; }
+
+@media (max-width: 820px) {
+  nav {
+    flex-wrap: wrap;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 0;
+    font-size: 12px;
+  }
+
+  .nav-group { gap: 16px; }
+
+  .logo {
+    position: static;
+    flex-basis: 100%;
+    height: 34px;
+    margin-bottom: 10px;
+    transform: none;
+    pointer-events: none;
+  }
+
+  .logo svg { width: 30px; pointer-events: auto; }
+  .logo:focus-visible { outline: none; }
+  .logo:focus-visible svg { outline: 2px solid currentColor; outline-offset: 3px; }
+}
+
+@media (max-width: 360px) {
+  nav { font-size: 11px; }
+  .nav-group { gap: 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  nav { flex-wrap: nowrap; padding-top: calc(10px + env(safe-area-inset-top)); font-size: 12px; }
+  .nav-group { gap: 18px; }
+
+  .logo {
+    position: absolute;
+    top: calc(6px + env(safe-area-inset-top));
+    width: 28px;
+    height: 32px;
+    margin: 0;
+    transform: translateX(-50%);
+    pointer-events: auto;
+  }
+
+  .logo svg { width: 100%; }
+}
