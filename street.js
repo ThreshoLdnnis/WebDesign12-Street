@@ -1,4 +1,4 @@
-const cuts = [0, .2045, .325, .35, .372, .628, .76, .805, 1];
+const cuts = [0, .28, .366, .376, .389, .633, .729, .776, 1];
 const drawOrder = [4, 3, 2, 5, 1, 6, 0, 7];
 const mirrorWidth = .09;
 const subdivisions = 48;
@@ -53,9 +53,8 @@ out vec4 outColor;
 
 void main() {
   float u = 1.0 - abs(mod(v_uv.x, 2.0) - 1.0);
-  float correction = 0.0016 * clamp((0.87 - u) / 0.37, 0.0, 1.0);
   vec4 day = texture(u_day, vec2(u, v_uv.y));
-  vec4 night = texture(u_night, vec2(u + correction, v_uv.y));
+  vec4 night = texture(u_night, vec2(u, v_uv.y));
   outColor = mix(day, night, u_nightAmount);
 }`;
 
@@ -132,7 +131,6 @@ export function createWebGL(day, night, onContextLost) {
 
   return {
     element: canvas,
-    setImages,
     resize({ width, height, left, plateWidth, plateHeight, dpr }) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -188,10 +186,6 @@ export function createCanvasPieces(day, night) {
   });
   return {
     element,
-    setImages(dayImage, nightImage) {
-      day = dayImage;
-      night = nightImage;
-    },
     resize(geometry) {
       const { left, plateWidth, plateHeight, dpr } = geometry;
       for (const { index, wrapper, dayCanvas, nightCanvas } of pieces) {

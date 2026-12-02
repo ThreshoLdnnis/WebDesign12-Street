@@ -1,20 +1,13 @@
 @font-face {
-  font-family: "Black Ops One";
-  src: url("fonts/black-ops-one.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Montserrat;
-  src: url("fonts/montserrat.woff2") format("woff2");
-  font-weight: 400 500;
+  font-family: "夜上海宋体";
+  src: url("fonts/shanghai-title.woff2") format("woff2");
+  font-weight: 900;
   font-display: swap;
 }
 
 :root {
   --stage: #ebe1d7;
-  --ink: #fff;
+  --ink: #fff7eb;
   --band: #0b0b0c;
 }
 
@@ -84,11 +77,11 @@ body { margin: 0; }
   right: 3vw;
   top: calc(11.256svh - .5em);
   margin: 0;
-  color: #f4f2ee;
-  font: 400 min(11.8svh, 10.5vw) / 1 "Black Ops One", Impact, sans-serif;
-  letter-spacing: .01em;
+  color: #f4e5c6;
+  font: 900 min(13svh, 18vw) / 1 "夜上海宋体", "Songti SC", SimSun, serif;
+  letter-spacing: .1em;
   white-space: nowrap;
-  text-shadow: 0 0 18px rgba(255, 255, 255, .22), 0 0 2px rgba(255, 255, 255, .5);
+  text-shadow: 0 0 18px rgba(255, 190, 109, .24), 0 0 2px rgba(255, 225, 178, .55);
 }
 
 .half {
@@ -126,8 +119,8 @@ nav {
   align-items: center;
   padding: max(14px, calc(34 * var(--u))) max(20px, calc(70 * var(--u))) 0;
   color: var(--ink);
-  font: 400 max(12px, calc(15 * var(--u))) / 1.2 Montserrat, system-ui, sans-serif;
-  letter-spacing: .02em;
+  font: 400 max(12px, calc(15 * var(--u))) / 1.2 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  letter-spacing: .08em;
   text-shadow: 0 1px 10px rgba(40, 30, 20, .28);
 }
 

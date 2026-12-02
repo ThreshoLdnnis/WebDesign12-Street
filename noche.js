@@ -1,14 +1,11 @@
-import { createCanvasPieces, createWebGL, streetGeometry } from './street.js';
+import { createCanvasPieces, createWebGL, streetGeometry } from './street.js?v=shanghai';
 
-const proxy = 'https://images.higgs.ai/?default=1&output=webp';
-const source = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 const files = {
-  day: 'hf_20261125_123040_f513c6f7-07d8-410f-a6de-4545268d7e1f.png',
-  night: 'hf_20261125_123132_feb5ca9b-fc48-4930-80a0-a8f2fb824330.png',
-  facade: 'hf_20261125_063353_1267b8e6-3e85-4dde-b424-1647f0a4de2e.png',
-  band: 'hf_20261125_063406_591aa9e3-ad36-4e74-9aa7-01de368920f9.png',
+  day: 'day.webp',
+  night: 'night.webp',
+  facade: 'facade.webp',
+  band: 'ledge.webp',
 };
-const widths = [1280, 1600, 1920, 2496];
 const hold = .40;
 const facadeTravel = [0, 0, 1, 2, 3, 6, 10, 15, 22, 30, 40, 51, 64, 79, 95, 112,
   129, 148, 166.5, 185, 203.5, 222, 240.5, 259, 277.5, 296, 314.5, 333, 351.5];
@@ -32,7 +29,6 @@ const band = hero.querySelector('.band');
 const halves = [...hero.querySelectorAll('.half')];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const assets = {};
-const requests = {};
 
 let geometry;
 let renderer = null;
@@ -53,21 +49,6 @@ function sample(values, index) {
   return values[i] + (values[Math.min(i + 1, values.length - 1)] - values[i]) * (x - i);
 }
 
-function imageURL(name, cssWidth, cap = Infinity) {
-  const desired = cssWidth * geometry.dpr;
-  const width = Math.min(cap, widths.find(value => value >= desired) ?? widths.at(-1));
-  return `${proxy}&url=${encodeURIComponent(source + files[name])}&q=85&w=${width}`;
-}
-
-function imageURLs() {
-  return {
-    day: imageURL('day', geometry.plateWidth, 2048),
-    night: imageURL('night', geometry.plateWidth, 2048),
-    facade: imageURL('facade', Math.max(geometry.width, geometry.height * 1.5)),
-    band: imageURL('band', geometry.width),
-  };
-}
-
 function applyImage(name, image) {
   assets[name] = image;
   if (name === 'day') dayPlate.src = image.src;
@@ -79,26 +60,15 @@ function applyImage(name, image) {
   wake();
 }
 
-function requestImage(name, url) {
-  if (requests[name]?.url === url) return requests[name].promise;
-  if (assets[name]?.src === url) {
-    requests[name] = { url, promise: Promise.resolve(assets[name]) };
-    return requests[name].promise;
-  }
-  const image = new Image();
-  image.crossOrigin = 'anonymous';
-  image.decoding = 'async';
-  image.src = url;
-  const promise = image.decode().then(() => {
-    if (requests[name]?.url === url) applyImage(name, image);
-    return image;
-  });
-  requests[name] = { url, promise };
-  return promise;
-}
-
 function preloadImages() {
-  return Promise.all(Object.entries(imageURLs()).map(([name, url]) => requestImage(name, url)));
+  return Promise.all(Object.entries(files).map(async ([name, file]) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.decoding = 'async';
+    image.src = new URL(`assets/shanghai/${file}`, import.meta.url).href;
+    await image.decode();
+    applyImage(name, image);
+  }));
 }
 
 function fallback() {
@@ -124,24 +94,6 @@ function resize() {
     fallback();
   }
   wake();
-}
-
-function refreshImages() {
-  const day = assets.day;
-  const night = assets.night;
-  preloadImages().then(([nextDay, nextNight]) => {
-    if (!renderer || (day === nextDay && night === nextNight) ||
-        requests.day.url !== nextDay.src || requests.night.url !== nextNight.src) return;
-    try {
-      renderer.setImages(nextDay, nextNight);
-      renderer.resize(geometry);
-      wake();
-    } catch {
-      fallback();
-    }
-  }).catch(() => {
-    // Previously decoded images remain usable during a failed resolution update.
-  });
 }
 
 function wake() {
@@ -237,17 +189,13 @@ async function start() {
     clearTimeout(deadline);
     ready = true;
     wake();
-    refreshImages();
   }
 }
 
 window.addEventListener('scroll', wake, { passive: true });
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    resize();
-    if (ready) refreshImages();
-  }, 120);
+  resizeTimer = setTimeout(resize, 120);
 });
 window.addEventListener('pageshow', event => {
   if (event.persisted) window.scrollTo(0, 0);
