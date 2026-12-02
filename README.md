@@ -1,4 +1,4 @@
-# WebDesign12-Street
+# WebDesign12-Street夜上海
 
 ![夜上海夜景封面，中文霓虹招牌沿街亮起，石台右侧显示夜上海](./assets/cover.png)
 
